@@ -100,14 +100,18 @@ Rent_Home_Final_Project/
 │
 ├── config/
 ├── docker/
-├── static/
+│   └── entrypoint.sh
+│
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── AWS_EC2_DEPLOYMENT.md
 ├── Dockerfile
 ├── docker-compose.yml
-├── entrypoint.sh
 ├── manage.py
 ├── requirements.txt
+├── PRESENTATION_NOTES_RU.md
+├── START_HERE_RU.txt
 └── README.md
 
 Каждое приложение отвечает за отдельную часть функциональности.
