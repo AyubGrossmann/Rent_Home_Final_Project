@@ -79,7 +79,8 @@ drf-spectacular| Документация API
 Django Admin| Администрирование
 
 3. Структура проекта
-``
+
+```text
 Rent_Home_Final_Project/
 │
 ├── apps/
@@ -100,20 +101,17 @@ Rent_Home_Final_Project/
 │
 ├── config/
 ├── docker/
-│   └── entrypoint.sh
-│
-├── .dockerignore
+├── static/
 ├── .env.example
 ├── .gitignore
-├── AWS_EC2_DEPLOYMENT.md
 ├── Dockerfile
 ├── docker-compose.yml
+├── entrypoint.sh
 ├── manage.py
 ├── requirements.txt
-├── PRESENTATION_NOTES_RU.md
-├── START_HERE_RU.txt
 └── README.md
-``
+```
+
 Каждое приложение отвечает за отдельную часть функциональности.
 
 Основные элементы архитектуры:
