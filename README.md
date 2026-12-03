@@ -79,7 +79,7 @@ drf-spectacular| Документация API
 Django Admin| Администрирование
 
 3. Структура проекта
-
+``
 Rent_Home_Final_Project/
 │
 ├── apps/
@@ -113,7 +113,7 @@ Rent_Home_Final_Project/
 ├── PRESENTATION_NOTES_RU.md
 ├── START_HERE_RU.txt
 └── README.md
-
+``
 Каждое приложение отвечает за отдельную часть функциональности.
 
 Основные элементы архитектуры:
