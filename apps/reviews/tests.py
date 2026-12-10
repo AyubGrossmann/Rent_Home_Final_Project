@@ -35,3 +35,27 @@ class ReviewApiTests(TestCase):
             "reservation": reservation.id, "rating": 5, "comment": "Good"
         }, format="json")
         self.assertEqual(result.status_code, 201)
+    def test_review_is_rejected_after_fourteen_day_window(self):
+        client = APIClient()
+        owner = User.objects.create_user(
+            username="owner2", email="owner2@sample.com", password="StudentPass123!"
+        )
+        tenant = User.objects.create_user(
+            username="tenant2", email="tenant2@sample.com", password="StudentPass123!"
+        )
+        listing = Listing.objects.create(
+            owner=owner, title="Flat", description="Description", city="Leipzig",
+            price=500, rooms=1, property_type="room",
+        )
+        reservation = Reservation.objects.create(
+            listing=listing, tenant=tenant,
+            start_date=timezone.localdate() - timedelta(days=30),
+            end_date=timezone.localdate() - timedelta(days=20),
+            status=Reservation.Status.COMPLETED,
+        )
+        client.force_authenticate(tenant)
+        result = client.post("/api/reviews/", {
+            "reservation": reservation.id, "rating": 5, "comment": "Good"
+        }, format="json")
+        self.assertEqual(result.status_code, 400)
+

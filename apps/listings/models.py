@@ -38,6 +38,14 @@ class ListingView(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
     viewed_at = models.DateTimeField(auto_now_add=True)
+    # Один уникальный просмотр от посетителя на объявление. Старые записи могут иметь NULL.
+    visitor_key = models.CharField(max_length=64, null=True, blank=True)
 
     class Meta:
         ordering = ["-viewed_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["listing", "visitor_key"],
+                name="unique_listing_visitor_view",
+            )
+        ]

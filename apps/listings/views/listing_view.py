@@ -52,7 +52,10 @@ class ListingViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         listing = self.get_object()
         ListingService.record_view(
-            listing, request.user if request.user.is_authenticated else None
+            listing,
+            request.user if request.user.is_authenticated else None,
+            request.META.get("REMOTE_ADDR", ""),
+            request.META.get("HTTP_USER_AGENT", ""),
         )
         if request.user.is_authenticated:
             from apps.history.services.history_service import HistoryService
@@ -65,6 +68,20 @@ class ListingViewSet(viewsets.ModelViewSet):
         if request.user.is_authenticated and search_text:
             HistoryService.save_search(request.user, search_text)
         return super().list(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        self._updated_listing = ListingService.update_listing(
+            instance, serializer.validated_data
+        )
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return response.Response(self.get_serializer(self._updated_listing).data)
 
     def perform_destroy(self, instance):
         # Мягкое удаление: строка остаётся в MySQL.
@@ -95,15 +112,3 @@ class ListingViewSet(viewsets.ModelViewSet):
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
         return response.Response(self.get_serializer(queryset, many=True).data)
-
-    @decorators.action(detail=True, methods=["post"], permission_classes=[permissions.AllowAny])
-    def view(self, request, pk=None):
-        listing = self.get_object()
-        ListingService.record_view(
-            listing, request.user if request.user.is_authenticated else None
-        )
-        if request.user.is_authenticated:
-            HistoryService.save_listing_visit(request.user, listing)
-        return response.Response(
-            {"message": "Просмотр записан."}, status=status.HTTP_201_CREATED
-        )

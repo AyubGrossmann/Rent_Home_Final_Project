@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 from apps.reviews.models import Review
 from apps.reservations.models import Reservation
@@ -25,6 +29,12 @@ class ReviewSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Отзыв может оставить только арендатор.")
         if reservation.status != Reservation.Status.COMPLETED:
             raise serializers.ValidationError("Отзыв доступен после завершения аренды.")
+        review_days = int(getattr(settings, "REVIEW_SUBMISSION_WINDOW_DAYS", 14))
+        deadline = reservation.end_date + timedelta(days=review_days)
+        if timezone.localdate() > deadline:
+            raise serializers.ValidationError(
+                f"Срок публикации отзыва истёк. Отзыв можно оставить в течение {review_days} дней после выезда."
+            )
         if Review.objects.filter(reservation=reservation).exists():
             raise serializers.ValidationError("Для этого бронирования отзыв уже оставлен.")
         return reservation

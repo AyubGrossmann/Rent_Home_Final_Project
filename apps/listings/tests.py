@@ -119,3 +119,38 @@ class ListingApiTests(TestCase):
 
         result = self.client.post(f"/api/listings/{listing.id}/restore/")
         self.assertEqual(result.status_code, 404)
+    def test_cannot_soft_delete_listing_with_pending_reservation(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.reservations.models import Reservation
+
+        listing = self.create_listing()
+        tenant = User.objects.create_user(
+            username="booking_tenant", email="booking@example.com",
+            password="StudentPass123!",
+        )
+        Reservation.objects.create(
+            listing=listing, tenant=tenant,
+            start_date=timezone.localdate() + timedelta(days=5),
+            end_date=timezone.localdate() + timedelta(days=7),
+            status=Reservation.Status.PENDING,
+        )
+        self.client.force_authenticate(self.landlord)
+        result = self.client.delete(f"/api/listings/{listing.id}/")
+        self.assertEqual(result.status_code, 400)
+        listing.refresh_from_db()
+        self.assertFalse(listing.is_deleted)
+
+    def test_repeated_detail_get_counts_one_view_per_visitor(self):
+        listing = self.create_listing()
+        first = self.client.get(f"/api/listings/{listing.id}/")
+        second = self.client.get(f"/api/listings/{listing.id}/")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(listing.views.count(), 1)
+
+    def test_public_view_post_action_is_not_available(self):
+        listing = self.create_listing()
+        result = self.client.post(f"/api/listings/{listing.id}/view/")
+        self.assertEqual(result.status_code, 404)
+
